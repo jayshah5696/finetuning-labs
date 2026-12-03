@@ -10,6 +10,7 @@ This directory contains project documentation, evaluation histories, data specif
 - [validation.md](validation.md): Deterministic and semantic validation contract, metric definitions, and LLM-judge calibration rules.
 - [decision-validation.md](decision-validation.md): Luna Decisions validator setup, criteria thresholds, and audit results.
 - [colab-training.md](colab-training.md): Guide for running `notebooks/rewriter_train_l4.ipynb` on a Google Colab L4 GPU and uploading adapters to Hugging Face.
+- [voice-fine-tuning.md](voice-fine-tuning.md) explains the Qwen3-TTS Colab training and paired listening workflow.
 - [english-rewriter-experiment-log.html](english-rewriter-experiment-log.html): Standalone HTML experiment log covering setup, data iterations, Arka review, and model comparisons.
 
 ## Historical notes
