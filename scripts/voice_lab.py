@@ -124,6 +124,7 @@ def run_training(args):
     from qwen_tts import Qwen3TTSModel
     from safetensors.torch import save_file
     from torch.utils.checkpoint import checkpoint
+    from transformers.loss.loss_utils import ForCausalLMLoss
 
     if args.epochs < 1:
         raise ValueError("Use at least one epoch.")
@@ -164,13 +165,14 @@ def run_training(args):
             embeddings = embeddings + embed(codes[..., level]) * mask.unsqueeze(-1)
 
         output = talker(
-            inputs_embeds=embeddings[:, :-1],
-            attention_mask=batch["attention_mask"][:, :-1],
-            labels=batch["codec_0_labels"][:, 1:],
+            inputs_embeds=embeddings,
+            attention_mask=batch["attention_mask"],
+            labels=batch["codec_0_labels"],
             output_hidden_states=True,
             use_cache=False,
         )
-        hidden = output.hidden_states[0][-1][mask[:, :-1]]
+        # Generation predicts a frame's residual codes from the state before that frame.
+        hidden = output.hidden_states[0][-1][:, :-1][mask[:, 1:]]
         codec_targets = codes[mask]
 
         def residual_loss(target, states):
@@ -182,6 +184,16 @@ def run_training(args):
             for targets, states in zip(codec_targets.split(128), hidden.split(128), strict=True)
         ) / len(codec_targets)
         return output.loss + 0.3 * sub_loss
+
+    def residual_codebook_loss(logits, labels, vocab_size, **kwargs):
+        # Each residual head already predicts the corresponding codebook label.
+        return ForCausalLMLoss(
+            logits=logits,
+            labels=labels,
+            vocab_size=vocab_size,
+            shift_labels=labels.contiguous(),
+            **kwargs,
+        )
 
     def make_batches(rows):
         batch = []
@@ -232,6 +244,7 @@ def run_training(args):
     )
     adapter.train()
     talker = adapter.get_base_model()
+    talker.code_predictor.loss_function = residual_codebook_loss
     trainable = [parameter for parameter in adapter.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(trainable, lr=5e-5, weight_decay=0.01)
 
@@ -515,7 +528,7 @@ def main():
     evaluate.add_argument("--adapters", nargs="+", type=Path, required=True)
     evaluate.add_argument("--speaker-embedding", type=Path, required=True)
     evaluate.add_argument("--verify-ref", type=Path, required=True)
-    evaluate.add_argument("--language", choices=("English", "Auto"), default="English")
+    evaluate.add_argument("--language", choices=("English", "Auto"), default="Auto")
     evaluate.add_argument("--reference-starts", type=int, nargs="+", metavar="SECOND")
     evaluate.add_argument("--output", type=Path, required=True)
     evaluate.set_defaults(run=run_evaluation)

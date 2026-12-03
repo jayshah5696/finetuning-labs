@@ -61,13 +61,20 @@ embedding, and decoding settings. The evaluator writes all scores to
 `cases.csv` and `summary.json`. The listening set pairs Base with the last
 adapter on the list.
 
-The original evaluation used `--language English`. Repeat with
-`--language Auto` and a new output directory to test the prompt format.
-The pinned Qwen training dataset builds a prefix with no explicit language
-token. English inference adds that token and moves the position of the
-speaker embedding. Auto uses the training prefix layout. This difference
-could contribute to repetition with the adapter. The experiment has yet to
-isolate its effect.
+Evaluation defaults to `--language Auto` to match the training prefix.
+Use `--language English` to reproduce the original evaluation. English
+adds a language token and moves the speaker embedding. In a paired
+Colab run, Auto reduced the 279-recording adapter's word error rate from
+64.5% to 15.5% and removed its two generation-cap hits. Qwen Base scored
+0.9% with English. The 280-recording adapter still hit the cap twice in Auto.
+
+The original trainer shifted codec labels before Qwen's causal loss
+shifted them again. It also passed the current frame's hidden state to the
+residual predictor, whose loss shifted labels across codebook heads.
+The current recipe lets the main loss shift full labels once, uses the
+previous hidden state, and aligns each residual label with its codebook
+head. Start a fresh run from Base to evaluate these fixes. The earlier
+adapter weights still reflect the original objective.
 
 Fill in `blind-listening/ratings.csv` before opening `blind-answer-key.json`.
 Rate voice likeness and natural delivery independently. Use the Whisper
