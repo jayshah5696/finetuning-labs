@@ -33,7 +33,7 @@ reviewed-audit:
     uv run --locked finetuning-labs --bundle data/rewriter/reviewed-v2/validation-bundle audit
     uv run --locked finetuning-labs --bundle data/rewriter/current/validation-bundle audit
 
-notebook dataset_revision="36a75c009d008415fad557d49005ba4e5c73f4d7" model_size="350m":
+notebook dataset_revision="37188b56128f6ccaead17b7deaf082ed78e6a513" model_size="350m":
     uv run --locked python scripts/build_lora_notebook.py --dataset-revision {{dataset_revision}} --model-size {{model_size}}
 
 notebook-check output="artifacts/lora-notebook-check":

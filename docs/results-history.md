@@ -4,7 +4,11 @@ This page records the progression of diagnostic evaluations on the English and m
 
 For the full chronological project log, see [status.md](status.md) and [english-rewriter-experiment-log.html](english-rewriter-experiment-log.html).
 
-## Latest five-model English evaluation (1 November 2026, 141 cases)
+## 350M repair SFT, full-weight SFT, and DPO (141 cases)
+
+The repair SFT adapter passed 85 cases. The matched LoRA control passed 82, full-weight SFT passed 77, continued SFT passed 79, and length-normalized DPO passed 40. Two anchored DPO variants stopped on the separate dev split. [Full comparison, dev stops, and case-level verdicts](../data/rewriter/evals/english-training-comparison/README.md)
+
+## Five-model English evaluation (1 November 2026, 141 cases)
 
 Both rank-16 LoRA adapters were trained on the 1,979-row English training dataset at Hugging Face commit `36a75c009d008415fad557d49005ba4e5c73f4d7`. The 230M adapter is pinned to commit `664f541` (`664f541045c0148e7bec66b267b35238716d4688`) and the 350M adapter is pinned to commit `b660a20` (`b660a2046092b07e46061ee25b738da3f4ef0688`). All five arms generated fresh outputs on all 141 English validation cases (81 original frozen cases plus 60 expansion cases) using the same prompts, 2,048-token output budget, and `openai/gpt-6.1-sol` judge rubric.
 

@@ -1,8 +1,10 @@
 # Rewriter training data
 
-## Current English export, 1,979 training examples (115-row diverse-v2 expansion)
+## Current English export
 
-The public dataset selects English only. In the current release (`36a75c009d008415fad557d49005ba4e5c73f4d7`), it has 1,979 train, 89 dev and 141 validation pairs (expanded from the 1,864 train / 89 dev / 81 validation release `00d59dda95867fe5bcb147b1b1c5a34b5ad7f071` by adding 115 `diverse-v2` training pairs and 60 `validation-v1` validation pairs across five dictation families). The English dev and validation cases keep their original text and order, bound by `data/rewriter/english-holdout-freeze.json`. The complete multilingual 100/144 source holdouts (including the original 84-case validation prefix) remain byte-identical in Git, alongside all earlier training examples. The source training pool has 2,115 rows (2,359 total rows across splits). Filtering the public view does not rewrite those sources.
+Revision `37188b56128f6ccaead17b7deaf082ed78e6a513` has 1,995 English train, 89 dev, and 141 validation pairs. It appends 16 long self-correction pairs to the 1,979 training rows from revision `36a75c0`. The new rows cover value replacement and action cancellation in all four modes and passed independent GPT-6.2 Astra review. The public dev and validation Parquet files are byte-identical to the previous revision. The local source data has 2,131 train, 100 dev, and 144 validation rows. [Hugging Face revision](https://huggingface.co/datasets/jayshah5696/finetuning-labs-rewriter-training/tree/37188b56128f6ccaead17b7deaf082ed78e6a513) · [Review and export record](../data/rewriter/current/evidence/expansions/long-self-corrections/integration.json)
+
+Revision `36a75c0` added 115 `diverse-v2` training pairs and 60 `validation-v1` validation pairs to the earlier 1,864 train, 89 dev, and 81 validation release at `00d59dd`. The English holdouts are bound by `data/rewriter/english-holdout-freeze.json`.
 
 ## Earlier 1,864-example English expansion (500 critical-error episodes)
 

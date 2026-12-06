@@ -6,7 +6,9 @@ Finetuning Labs fine-tunes `LiquidAI/LFM2.5-230M` and `LiquidAI/LFM2.5-350M` wit
 
 All scores below are LLM-judge diagnostics (`openai/gpt-6.1-sol`) on development validation, not independent human gold labels or results on an unseen final test. Liquid models use greedy decoding with a 2,048-token output budget on Modal A10 GPUs; hosted `openai/gpt-6-luna` uses provider-default sampling with reasoning off.
 
-### Latest five-model English evaluation (141 cases, 1 November 2026)
+The best local adapter, 350M repair LoRA SFT, passed **85/141** cases versus **95/141** for GPT-6 Luna. The matched 350M LoRA control passed **82/141**, full-weight SFT passed **77/141**, and length-normalized DPO passed **40/141**. Both follow-up anchored DPO runs stopped on the separate dev split. [Training comparison and case-level results](data/rewriter/evals/english-training-comparison/README.md)
+
+### Five-model English evaluation (141 cases, 1 November 2026)
 
 Both rank-16 LoRA adapters (`230m` at `664f541`, `350m` at `b660a20`) were trained on the 1,979-row English training dataset (`36a75c009d008415fad557d49005ba4e5c73f4d7`) and evaluated on all 141 English validation cases (81 original frozen cases plus 60 expansion cases):
 
@@ -38,7 +40,7 @@ See the [81-case report](data/rewriter/evals/english-all-models-20261029/REPORT.
 
 - **350M LoRA adapter:** [jayshah5696/lfm2.5-350m-rewriter-lora](https://huggingface.co/jayshah5696/lfm2.5-350m-rewriter-lora) (base: [LiquidAI/LFM2.5-350M](https://huggingface.co/LiquidAI/LFM2.5-350M))
 - **230M LoRA adapter:** [jayshah5696/lfm2.5-230m-rewriter-lora](https://huggingface.co/jayshah5696/lfm2.5-230m-rewriter-lora) (base: [LiquidAI/LFM2.5-230M](https://huggingface.co/LiquidAI/LFM2.5-230M))
-- **Training and validation dataset:** [jayshah5696/finetuning-labs-rewriter-training](https://huggingface.co/datasets/jayshah5696/finetuning-labs-rewriter-training) (Parquet `default` and `sft` configurations; 1,979 train / 89 dev / 141 validation rows in the latest revision `36a75c0`, updated in place from the 1,864 / 89 / 81 release `00d59dd`)
+- **Training and validation dataset:** Parquet `default` and `sft` configurations with 1,995 train, 89 dev, and 141 validation rows in revision `37188b5`. [Hugging Face dataset](https://huggingface.co/datasets/jayshah5696/finetuning-labs-rewriter-training)
 - **Calibration benchmark dataset:** [jayshah5696/finetuning-labs-rewriter](https://huggingface.co/datasets/jayshah5696/finetuning-labs-rewriter)
 
 ```python

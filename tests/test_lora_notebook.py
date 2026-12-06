@@ -97,7 +97,10 @@ def test_saved_notebook_pins_the_selected_base_and_public_split_counts():
     preset = next(v for v in options.values() if v["model_id"] == cfg["model_id"])
     assert cfg["model_revision"] == preset["model_revision"]
     assert cfg["hub_model_id"] == preset["hub_model_id"]
-    assert cfg["expected_split_counts"] == {"train": 1979, "dev": 89, "validation": 141}
+    receipt = json.loads((root / "data/rewriter/releases/public-parquet.json").read_text())
+    published = next(r for r in receipt["repositories"] if r["repo_id"] == cfg["dataset_id"])
+    assert cfg["dataset_revision"] == published["revision"]
+    assert cfg["expected_split_counts"] == published["splits"]
 
 
 def test_saved_notebook_is_clean_and_links_public_experiment_log():

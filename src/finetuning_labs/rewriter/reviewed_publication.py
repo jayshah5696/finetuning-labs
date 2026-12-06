@@ -230,7 +230,31 @@ def audit_publication(root: Path, private_needles=()) -> dict[str, bytes]:
                 if len(paths) not in {1, 2} or len(set(paths)) != len(paths):
                     raise ValueError("Missing distinct data verification calls")
                 records = [json.loads(contents[name]) for name in paths]
-                raw_reviews = [verify_saved_review(row, item, record) for record in records]
+                if report.get("data_policy") == "long-self-corrections":
+                    from .long_correction_pilot import SOL_REVIEW, SOL_SECOND_REVIEW
+                    from .scale_data import VERIFY_SYSTEM
+
+                    raw_reviews = [
+                        verify_saved_review(row, item, record, system_prompts={prompt})
+                        for record, prompt in zip(
+                            records, (SOL_REVIEW, SOL_SECOND_REVIEW)[: len(records)], strict=True
+                        )
+                    ]
+                    astra_model = "openai/gpt-6.2-astra"
+                    instructions = contents[report["independent_review_instructions"]].decode()
+                    astra = verify_saved_review(
+                        row,
+                        item,
+                        json.loads(contents[item["independent_review_call"]]),
+                        model=astra_model,
+                        system_prompts={VERIFY_SYSTEM + "\n" + instructions},
+                    )
+                    if astra["verdict"] != "pass" or item["independent_review"] != astra | {
+                        "model": astra_model
+                    }:
+                        raise ValueError("Long correction lacks its exact independent review")
+                else:
+                    raw_reviews = [verify_saved_review(row, item, record) for record in records]
                 second = raw_reviews[1] if len(raw_reviews) == 2 else None
                 if raw_reviews[0] != saved or second != item.get("adjudication_review"):
                     raise ValueError("Saved verification review differs from its actual call")

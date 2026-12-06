@@ -253,7 +253,7 @@ def review_candidates(
     from arka.config.models import LLMConfig
     from arka.llm.openai_client import build_openai_client
 
-    if prefix not in {"opus", "sol"} or batch_size < 1:
+    if prefix not in {"opus", "sol", "astra"} or batch_size < 1:
         raise ValueError("Invalid verifier prefix or batch size")
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:

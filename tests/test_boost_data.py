@@ -261,3 +261,30 @@ def test_verification_must_come_from_the_exact_saved_sol_call(tmp_path, change):
     else:
         with pytest.raises(ValueError, match="model|packet|request"):
             verify_saved_review(row, meta, record)
+
+
+def test_saved_review_requires_explicit_approval_for_a_second_judge(tmp_path):
+    import json
+
+    row, meta, review = pair()
+    model = "openai/gpt-6.2-astra"
+    prompt = "Review exact rewrite quality independently."
+    request = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": json.dumps([review_packet(row, meta)])},
+        ],
+    }
+    response = {
+        "model": model,
+        "choices": [
+            {"finish_reason": "stop", "message": {"content": json.dumps({"reviews": [review]})}}
+        ],
+    }
+    record = saved_call(tmp_path / "review.json", request, lambda: response)
+    with pytest.raises(ValueError, match="model"):
+        verify_saved_review(row, meta, record)
+    with pytest.raises(ValueError, match="packet"):
+        verify_saved_review(row, meta, record, model=model)
+    assert verify_saved_review(row, meta, record, model=model, system_prompts={prompt}) == review

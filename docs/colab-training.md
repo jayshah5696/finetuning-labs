@@ -39,11 +39,11 @@ Run the cells in order:
 
 Only adapter parameters receive updates. System and user tokens are masked in the training
 loss. Assistant text and its EOS are supervised. Oversized examples raise an error instead of
-being truncated. The current English export (`36a75c009d008415fad557d49005ba4e5c73f4d7`) has 1,979 train, 89 dev and 141 validation rows (expanded from the earlier 1,864 / 89 / 81 release at `00d59dda95867fe5bcb147b1b1c5a34b5ad7f071`). Checkpoint selection
+being truncated. The current English export (`37188b56128f6ccaead17b7deaf082ed78e6a513`) has 1,995 train, 89 dev, and 141 validation rows. Checkpoint selection
 uses dev loss. The final validation pass does not select a checkpoint.
 
 Use a fresh runtime for this rerun. The notebook starts from the pinned base model and trains
-a fresh adapter on all 1,979 English examples. It does not continue the previous adapter.
+a fresh adapter on all 1,995 English examples.
 The dataset repository and split names stay the same. The last cell uploads the replacement
 adapter to the configured model repository; earlier weights remain available in Hub commit history.
 The notebook pins the updated data commit and checks its published split counts.
@@ -55,8 +55,8 @@ after the original dictionary definition. The training helpers and train/upload 
 CONFIG.update(
     model_id="LiquidAI/LFM2.5-350M",
     model_revision="9e6c6ccf47cd318696e137d381a7ded8fe4df09f",
-    dataset_revision="36a75c009d008415fad557d49005ba4e5c73f4d7",
-    expected_split_counts={"train": 1979, "dev": 89, "validation": 141},
+    dataset_revision="37188b56128f6ccaead17b7deaf082ed78e6a513",
+    expected_split_counts={"train": 1995, "dev": 89, "validation": 141},
     hub_model_id="jayshah5696/lfm2.5-350m-rewriter-lora",
     run_name="lfm2.5-350m-rewriter-english",
     output_dir="/content/rewriter-lora-350m",

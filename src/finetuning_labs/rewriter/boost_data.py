@@ -353,7 +353,14 @@ def verify_overlap_report(rows, report):
         raise ValueError("Final overlap check does not match the exact additions")
 
 
-def verify_saved_review(row, meta, record):
+def verify_saved_review(
+    row,
+    meta,
+    record,
+    *,
+    model=SOL,
+    system_prompts=frozenset({VERIFY_SYSTEM, ADJUDICATION_SYSTEM}),
+):
     if (
         record["status"] != "completed"
         or digest(record["request"]) != record["request_sha256"]
@@ -361,11 +368,11 @@ def verify_saved_review(row, meta, record):
     ):
         raise ValueError("Incomplete or changed verification request/result")
     request, result = record["request"], record["result"]
-    if request["model"] != SOL or result.get("model") != SOL:
+    if request["model"] != model or result.get("model") != model:
         raise ValueError("Unapproved verification model")
     if (
         request["messages"][0]["role"] != "system"
-        or request["messages"][0]["content"] not in {VERIFY_SYSTEM, ADJUDICATION_SYSTEM}
+        or request["messages"][0]["content"] not in system_prompts
         or json.loads(request["messages"][1]["content"]) != [review_packet(row, meta)]
     ):
         raise ValueError("Verification packet differs from exact row")

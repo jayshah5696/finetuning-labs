@@ -147,7 +147,14 @@ def _sources(*, owner: str = DEFAULT_HF_OWNER):
     benchmark_repo = f"{owner}/finetuning-labs-rewriter"
     release = PROJECT / "data/rewriter/current"
     # Audit the retained Git records, then export only the data columns.
-    audit_publication(release)
+    quality = json.loads(audit_publication(release)["quality.json"])
+    correction_count = quality.get("long_self_corrections", {}).get("train", 0)
+    correction_description = (
+        f" The {correction_count} long self-correction additions cover value replacements and "
+        "canceled actions in all four modes. GPT-6.2 Astra independently reviewed each of those additions."
+        if correction_count
+        else ""
+    )
     from .boost_data import verify_holdouts
 
     freeze = json.loads((PROJECT / "data/rewriter/holdout-freeze.json").read_text())
@@ -201,6 +208,7 @@ def _sources(*, owner: str = DEFAULT_HF_OWNER):
                     "The English holdout cases retain their original texts and order. The full multilingual source holdouts remain in Git and historical Hub commits. "
                     "Use dev for checkpoint selection and "
                     "validation for the later comparison. All selected pairs retain exact-row model reviews."
+                    + correction_description
                 ),
             ),
             (
