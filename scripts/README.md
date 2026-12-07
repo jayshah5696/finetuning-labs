@@ -5,6 +5,8 @@ data and source notices. Model repositories receive the trained adapter and toke
 
 ## Current workflow
 
+- `benchmark_zonos_vulkan.py` measures long-form ZONOS3-Mini generation with a saved
+  speaker embedding. See the [local AMD guide](../docs/zonos-local-amd.md).
 - `build_lora_notebook.py` builds the self-contained Colab notebook from the tested helpers.
 - `check_lora_notebook.py` runs the real notebook cells with public data and a tiny random CPU LFM.
   W&B runs offline and the final model upload is mocked. The base weights stay frozen.
