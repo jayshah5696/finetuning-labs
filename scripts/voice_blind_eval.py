@@ -205,36 +205,36 @@ def score_session(session_dir, rating_files):
     return result
 
 
-def check_recordings(folder):
-    """Flag recordings that would teach a model a muffled, quiet, or distorted voice."""
-    report = []
-    for path in sorted(Path(folder).glob("*.wav")):
-        x, rate = read_wav(path)
-        level, cut = speech_level_db(x, rate), cutoff_hz(x, rate)
-        clipped = float(np.mean(np.abs(x) >= 0.999))
-        problems = []
-        if rate < MIN_RATE:
-            problems.append(f"sample rate {rate} Hz: record at 48000 Hz")
-        if cut < MIN_CUTOFF_HZ:
-            problems.append(
-                f"no sound above {cut / 1000:.1f} kHz: use a wired or USB mic, "
-                "not Bluetooth or a dictation app"
-            )
-        if level < QUIET_DB:
-            problems.append(f"quiet ({level:.0f} dBFS speech): raise mic gain")
-        if clipped > 0.001:
-            problems.append(f"clipping on {clipped:.1%} of samples: lower mic gain")
-        report.append(
-            {
-                "file": str(path),
-                "rate": rate,
-                "seconds": round(len(x) / rate, 1),
-                "speech_dbfs": round(level, 1),
-                "cutoff_hz": cut,
-                "problems": problems,
-            }
+def check_file(path):
+    """Flag a recording that would teach a model a muffled, quiet, or distorted voice."""
+    x, rate = read_wav(path)
+    level, cut = speech_level_db(x, rate), cutoff_hz(x, rate)
+    clipped = float(np.mean(np.abs(x) >= 0.999))
+    problems = []
+    if rate < MIN_RATE:
+        problems.append(f"sample rate {rate} Hz: record at 48000 Hz")
+    if cut < MIN_CUTOFF_HZ:
+        problems.append(
+            f"no sound above {cut / 1000:.1f} kHz: use a wired or USB mic, "
+            "not Bluetooth or a dictation app"
         )
-    return report
+    if level < QUIET_DB:
+        problems.append(f"quiet ({level:.0f} dBFS speech): raise mic gain")
+    if clipped > 0.001:
+        problems.append(f"clipping on {clipped:.1%} of samples: lower mic gain")
+    return {
+        "file": str(path),
+        "rate": rate,
+        "seconds": round(len(x) / rate, 1),
+        "speech_dbfs": round(level, 1),
+        "cutoff_hz": cut,
+        "problems": problems,
+    }
+
+
+def check_recordings(folder):
+    """Check every WAV in a folder."""
+    return [check_file(path) for path in sorted(Path(folder).glob("*.wav"))]
 
 
 def _page(session):

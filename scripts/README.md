@@ -11,6 +11,9 @@ data and source notices. Model repositories receive the trained adapter and toke
   voice recording session.
 - `voice_blind_eval.py` checks recordings before voice training and runs blind listening
   comparisons between voice clones. See the [blind evaluation guide](../docs/voice-blind-eval.md).
+- `voice_record_lines.py` records the training sentences one at a time with exact transcripts.
+- `zonos_lora.py` prepares codec tokens, trains a ZONOS3-Mini LoRA adapter, and generates
+  held-out sentences. See the [ZONOS fine-tuning guide](../docs/zonos-lora.md).
 - `build_lora_notebook.py` builds the self-contained Colab notebook from the tested helpers.
 - `check_lora_notebook.py` runs the real notebook cells with public data and a tiny random CPU LFM.
   W&B runs offline and the final model upload is mocked. The base weights stay frozen.
