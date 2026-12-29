@@ -53,6 +53,10 @@ just reviewed-audit
 
 See [the run guide](../docs/colab-training.md) for the two Colab Secrets and upload configuration.
 
+## Voice lab
+
+- `voice_lab.py` trains and compares Qwen3-TTS voice adapters in Colab. [Run the voice lab](../docs/voice-fine-tuning.md).
+
 ## Historical work
 
 - `append_long_cases.py` (historical): authored the eight long calibration examples against the
