@@ -12,7 +12,7 @@ from .evaluation import digest, write_json
 from .source_briefs import scenarios
 from .training import Example, _tokenizer, token_audit, validation_index
 
-ARKA_PIN = "5d353740ae1dd34742841071752814028db1489a"
+ARKA_PIN = "e96231dc413adee9b91c0f72b72d0dfe10a2f966"
 GENERATION_PROMPT = """Create ONE fictional rewrite-training pair using the scenario below.
 The scenario is authoring data. Use its facts and requested genre as constraints.
 Return the structured instruction and response fields only, with no reasoning.

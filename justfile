@@ -39,5 +39,33 @@ notebook dataset_revision="37188b56128f6ccaead17b7deaf082ed78e6a513" model_size=
 notebook-check output="artifacts/lora-notebook-check":
     uv run --locked --group data --group training python scripts/check_lora_notebook.py --output {{output}}
 
+fireworks-rewriter-export output="artifacts/fireworks/rewriter-data":
+    uv run --locked --group data --group hosted python -m finetuning_labs.rewriter.fireworks_run export --output-dir {{output}}
+
+fireworks-rewriter-dry-run data="artifacts/fireworks/rewriter-data" output="artifacts/fireworks/rewriter-glm-dry-run":
+    uv run --locked --group data --group hosted python -m finetuning_labs.rewriter.fireworks_run train --preset glm-5p3-flash --data-dir {{data}} --output-dir {{output}} --dry-run
+
+writing-skill-audit:
+    uv run --locked python -m finetuning_labs.skills.writing audit
+
+engine-health-download:
+    uv run --locked --group engine-health python -m finetuning_labs.engine_health.cli download
+
+engine-health-prepare:
+    uv run --locked --group engine-health python -m finetuning_labs.engine_health.cli prepare
+
+engine-health-review:
+    uv run --locked python -m finetuning_labs.engine_health.review
+
+engine-health-export:
+    uv run --locked --group engine-health python -m finetuning_labs.engine_health.cli export
+
+engine-health-baseline:
+    uv run --locked --group engine-health python -m finetuning_labs.engine_health.cli baseline
+
+engine-health-dry-run:
+    uv run --locked --group tinker --group engine-health python -m finetuning_labs.engine_health.cli train-sft --dry-run
+    uv run --locked --group tinker --group engine-health python -m finetuning_labs.engine_health.cli train-grpo --dry-run
+
 # Evaluation and publication commands have explicit output paths and run IDs.
 # See README.md. Neither is part of the default offline check.

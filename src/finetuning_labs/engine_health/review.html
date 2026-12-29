@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine review | Finetuning Labs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#172f42;background:#f3f6f8;--a:#00776e;--b:#b05419}
+header,.line,.controls,.tags{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#112b3d;color:white;padding:15px 4%;gap:14px}header b{font-size:17px}header small{color:#cadbe7}header a{color:white;margin-left:auto;font-size:13px}
+main{max-width:1400px;margin:auto;padding:22px 4%}h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}h2{font-size:17px;letter-spacing:-.35px}h3{font-size:14px}small,.sub{font-size:12px;color:#536a7c}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #c7d3db;border-radius:7px;background:white;padding:8px 10px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}
+.controls{margin:15px 0 18px;font-size:13px}.controls input{width:196px}.push{margin-left:auto}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(314px,1fr);gap:18px;align-items:start}
+article,details{border:1px solid #d9e2e7;border-radius:12px;background:white;padding:19px;min-width:0}aside{display:grid;gap:14px;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.case{background:#e9f6f3;color:var(--a);padding:12px;border-radius:8px;min-width:0}.other{background:#fff3e7;color:var(--b)}
+.case strong{font-size:16px;display:block;margin:5px 0}.case small{color:inherit}.case select{width:100%;font-size:12px;padding:5px}
+.tags{color:#41596a;font-size:12px;margin-top:6px;gap:14px}.tag{font-size:11px;letter-spacing:1.3px;font-weight:750;text-transform:uppercase}
+.chart{font:12px ui-monospace,monospace;margin-top:12px}.row{display:grid;grid-template-columns:46px 1fr 58px 58px;align-items:center;gap:6px;min-height:28px;border-bottom:1px solid #edf1f4}
+.row b{text-align:right;color:var(--a)}.row b:last-child{color:var(--b)}.rail{height:25px;position:relative;background:linear-gradient(to right,transparent 49.8%,#c7d2dd 49.8% 50.2%,transparent 50.2%)}
+.rail i,.rail u{position:absolute;transform:translate(-50%,-50%);width:9px;height:9px;top:50%;background:var(--a);border-radius:50%}
+.rail u{background:var(--b);border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);width:7px;height:7px;top:65%}.rail i{top:35%}
+.rail span{background:#b8c8d1;height:2px;top:48%;position:absolute}.scale{display:flex;justify-content:space-between;color:#647889}
+textarea{width:100%;display:block;resize:vertical;margin:10px 0;font-size:14px}.votes{display:flex;gap:6px;margin-top:14px}.votes button{flex:1;font-size:13px;font-weight:600;padding:8px 3px}
+.votes [aria-pressed=true],#save{background:#006e64;color:white;border-color:#006e64}#save{font-weight:650;width:100%}#status{font-size:12px;margin-top:8px;color:#526779}
+pre{font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fa;padding:12px;border-radius:7px}
+summary{font-weight:650}details{margin-top:14px}aside details{margin:0}.ref{margin:9px 0;line-height:1.6}.mono{font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+#progress{font-size:13px;color:#3b5366}.bar{height:5px;background:#dce5ea;border-radius:3px;margin-top:5px}.bar div{height:100%;background:var(--a)}
+[hidden]{display:none!important}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.controls .push{margin-left:0}.controls input{flex:auto}header small{display:none}}
+@media(max-width:560px){main{padding:15px 12px}article,details{padding:13px}.controls{gap:6px}.controls input{width:100%}h1{font-size:21px}.row{grid-template-columns:34px 1fr 47px 47px;gap:4px}.chart{font-size:11px}.case{padding:9px}.case strong{font-size:14px}.pair{gap:6px}.controls select{max-width:48%;flex:auto}.controls .push{width:100%}header{font-size:12px}header b{font-size:15px}}
+@media(max-width:560px){.pair{grid-template-columns:1fr}.row{grid-template-columns:46px 1fr 47px 47px}.case strong{margin:2px 0}}
+nav{display:flex;gap:5px;flex-wrap:wrap}nav a{padding:6px 10px;border-radius:6px;text-decoration:none;color:#c9dbe2;margin:0}
+nav a.active,nav a:hover{background:#2e5065;color:white}
+.copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:15px;margin:9px 0}
+.sample{padding:14px;border-radius:8px;margin-top:12px;background:#f4f7fa}.output{background:#e9f6f3}.output .tag{color:var(--a)}
+.score{display:grid;grid-template-columns:110px 1fr 42px;gap:10px;align-items:center;font-size:13px;margin-top:8px}
+.score b{text-align:right}.score .bar{margin:0}.gradeBlock{margin:12px 0;border-top:1px solid #e1e7eb;padding-top:10px}
+#grade,#contract{overflow-wrap:anywhere}#grade p{margin:6px 0}.gradeBlock strong{color:var(--a)}
+@media(max-width:700px){nav{order:3;width:100%}nav a{padding:5px 7px}header{gap:6px}}
+</style>
+<header><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="#6ce0ca" stroke-width="2"><circle cx="16" cy="16" r="14"/><path d="M3 16h7l3-7 5 15 3-8h8"/></svg><b>Finetuning Labs</b><small>Engine health / GRPO</small><a href="/feedback.jsonl" download>Download feedback ↓</a></header>
+<main>
+<div class="line"><h1>Flight window review</h1><div class="push"><div id="progress">Loading cases…</div><div class="bar"><div id="fill"></div></div></div></div>
+<div class="controls">
+<input id="search" type="search" placeholder="Search case ID or engine" aria-label="Search case ID">
+<select id="component" aria-label="Component"><option value="">All components</option></select>
+<select id="wear" aria-label="Wear"><option value="">All wear levels</option></select>
+<select id="state" aria-label="Review status"><option value="">All reviews</option><option value="new">Unreviewed</option><option value="flag">Flagged</option><option value="unsure">Unsure</option><option value="accept">Accepted</option></select>
+<div class="line push"><button id="prev" aria-label="Previous case">←</button><span id="position"></span><button id="next" aria-label="Next case">→</button><button id="random">Shuffle</button></div>
+</div>
+<p id="empty" hidden>No matches. Clear a filter to see more cases.</p>
+<div id="content" hidden>
+<div class="layout">
+<article id="texts" hidden>
+<div class="line"><h2 id="kind"></h2><small class="push" id="split"></small></div>
+<details open><summary>System prompt</summary><div class="copy" id="system"></div></details>
+<section class="sample"><div class="tag">Input</div><div class="copy" id="input"></div></section>
+<section class="sample output"><div class="tag" id="outputTitle">Reference output</div><div id="answer" class="copy"></div>
+<div id="sandbox" hidden><details id="original"><summary>Original generated answer</summary><div class="copy" id="generated"></div></details>
+<textarea id="draft" rows="5" maxlength="16000" aria-label="Candidate output"></textarea><div class="line"><button id="check">Grade draft</button><button id="resetDraft">Restore original</button></div></div></section>
+<details open><summary>Grading rules</summary><div id="contract" class="copy"></div></details>
+</article>
+<article id="engine">
+<div class="line"><h2>Matched conditions</h2><small id="count" class="push"></small></div>
+<div class="tags" id="flight"></div>
+<div class="pair">
+<div class="case"><div class="tag">● A · Review this case</div><strong id="labelA"></strong><small id="unitA"></small></div>
+<div class="case other"><div class="tag">◆ B · Compare with</div><strong id="labelB"></strong><select id="compare" aria-label="Matched flight"></select></div>
+</div>
+<div class="line"><h2>Sensor deviations</h2><small class="push">Standard deviations from healthy baseline</small></div>
+<div id="chart" class="chart"></div>
+</article>
+<aside>
+<article><div class="tag" style="color:var(--a)">Case A · Reference answer</div><p class="ref" id="ref"></p><div class="sub">Generated from simulator labels. No model output.</div></article>
+<article><h2>Grader results</h2><div id="grade"></div></article>
+<article><h2 id="reviewTitle">Review case A</h2><p class="mono" id="caseId"></p>
+<div class="votes"><button data-v="accept">Accept</button><button data-v="flag">Flag</button><button data-v="unsure">Unsure</button></div>
+<textarea id="note" aria-label="Feedback" maxlength="4000" rows="4" placeholder="What looks wrong or unclear? Suggest a correction."></textarea>
+<button id="save">Save feedback</button><p id="status" role="status"></p>
+</article>
+<details><summary>How to read the chart</summary><p class="ref">Each row compares the same sensor in two windows with matching flight summaries. Right of zero means higher than expected. The scale changes with each pair. A large shift alone does not identify a fault.</p><p>HPT and LPT are the high and low pressure turbines. HPC and LPC are the high and low pressure compressors.</p></details>
+</aside>
+</div>
+<details><summary>Simulator evidence and raw prompts</summary><div id="raw"></div></details>
+</div>
+</main>
+<script>
+const $=s=>document.getElementById(s), votes=[...document.querySelectorAll('[data-v]')];
+const dataset=location.pathname.split('/')[1],writing=dataset==='writing',rewrite=dataset==='rewriter';
+const nav=document.createElement('nav');
+for(let [slug,name] of [['','Engine health'],['rewriter','Rewriter'],['writing','Writing skill']]){
+ let link=document.createElement('a');link.href=slug?'/'+slug+'/':'/';link.textContent=name;
+ if(slug===dataset)link.className='active';nav.append(link)
+}
+document.querySelector('header small').replaceWith(nav);
+document.querySelector('header>a').href='feedback.jsonl';
+if(dataset){
+ document.title=document.querySelector('h1').textContent=rewrite?'Rewriter review':'Writing skill review';
+ $('engine').hidden=true;$('texts').hidden=false;$('sandbox').hidden=!writing;
+ if(writing)document.querySelector('#texts details').open=false;
+ document.querySelector('aside article').hidden=true;document.querySelector('aside details').hidden=true;
+ document.querySelector('#content>details').hidden=true;
+ $('search').placeholder='Search ID or text';$('component').options[0].text=rewrite?'All modes':'All categories';
+ $('component').setAttribute('aria-label','Category');$('wear').setAttribute('aria-label','Split');$('wear').options[0].text='All splits';
+ $('reviewTitle').textContent='Your review';
+ $('search').setAttribute('aria-label','Search ID or text');
+}
+function add(parent,tag,value,cls=''){
+ let node=document.createElement(tag);node.textContent=value;node.className=cls;parent.append(node);return node
+}
+function grades(r,g){
+ const box=$('grade');box.replaceChildren();
+ if(rewrite){
+  add(box,'small','GPT-6 Luna Decisions · diagnostic scores');
+  for(let [name,value] of Object.entries(r.scores)){
+   let line=add(box,'div','','score');add(line,'span',name.replace('candidate_','').replaceAll('_',' '));
+   add(add(line,'div','','bar'),'div','').style.width=(value*100)+'%';add(line,'b',value.toFixed(2))
+  }
+  for(let review of r.reviews){
+   let section=add(box,'div','','gradeBlock');add(section,'b',review.model);
+   add(section,'p',['input','output','pair'].map(k=>k+' '+review[k+'_verdict']).join(' · '),'sub');
+   add(section,'strong',review.verdict.toUpperCase());add(section,'p',review.critique)
+  }
+  add(box,'small','Saved model judgments. Human feedback is recorded separately.');
+ }else{
+  add(box,'p',(writing?'Writing checks':'Engine reward')+' · '+r.version.slice(0,12),'mono').title=r.version;
+  if(writing){
+   add(box,'strong',g?(g.passed?'Pass · 1/1':'Fail · 0/1'):'Unscored');
+   for(let issue of g?.failures||[])add(box,'p',issue.replaceAll('_',' '));
+   add(box,'p','Local rules only. No semantic judge has scored this draft.','sub')
+  }else{
+   add(box,'strong','Reference reward · '+r.grade.reward.toFixed(2)+' / 1');
+   add(box,'p','Component F1 '+r.grade.component_f1+' · Wear '+r.grade.wear_score+' · Evidence '+r.grade.faithfulness_score,'sub')
+  }
+ }
+}
+function showText(r){
+ text('kind',(r.mode||r.category).replaceAll('_',' '));text('split',[r.split,r.language].filter(Boolean).join(' · '));
+ text('system',r.system);text('input',r.user||r.prompt);
+ text('outputTitle',writing?'Review draft · '+r.author:'Reference output');
+ text('answer',writing?'Edit the answer below or save a verdict as written.':r.output);
+ const rules=r.rules;
+ text('contract',rewrite?[r.checks,rules?.identity?'Return the input unchanged.':'',
+ ...(rules?.required_any||[]).map(group=>'Require one of: '+group.join(' or ')),
+ rules?.forbidden?.length?'Exclude: '+rules.forbidden.join(' · '):'',
+ rules?.literals?.length?'Preserve exactly: '+rules.literals.join(' · '):''].filter(Boolean).join('\n'):
+ ['Required text: '+(r.required_literals.join(' · ')||'None'),'Minimum words: '+r.min_words,r.max_sentences?'Maximum sentences: '+r.max_sentences:'',...r.ordered_fact_pairs.map(p=>'Keep in order: '+p.join(' → '))].filter(Boolean).join('\n'));
+ $('draft').value=saved()?.draft??(writing?r.output:'');
+ $('original').open=false;
+ text('generated',r.output);
+ if(writing)updateDraft();else grades(r);
+}
+let rows,byId,feedback,list,a,b,verdict,dirty=false;
+const label=r=>r.components.join(' + ').toUpperCase()+' · '+r.wear_band;
+const unit=r=>r.dataset.split('_')[1].split('-')[0]+' / U'+r.unit+' / Cycle '+r.cycle+' / W'+r.id.split(':w')[1];
+const text=(id,str)=>$(id).textContent=str;
+const saved=()=>feedback[a.id];
+function count(){
+ let n=Object.keys(feedback).length;
+ text('progress',n+' / '+rows.length.toLocaleString()+' reviewed');
+ $('fill').style.width=100*n/rows.length+'%';
+}
+function choose(v){verdict=v;votes.forEach(el=>el.setAttribute('aria-pressed',el.dataset.v===v))}
+function filter(){
+ let q=$('search').value.toLowerCase().trim(), c=$('component').value,w=$('wear').value,s=$('state').value;
+ list=rows.filter(r=>(!q||(r.id+' '+(dataset?(r.user||r.prompt)+' '+(r.output||''):unit(r))).toLowerCase().includes(q))&&(!c||(dataset?(r.mode||r.category)===c:r.components.includes(c)))&&(!w||(r.split||r.wear_band)===w)&&(!s||(feedback[r.id]?.verdict||'new')===s));
+ show(list.includes(a)?a:list[0]);
+}
+function show(r){
+ a=r;dirty=false;
+ $('empty').hidden=!!r;$('content').hidden=!r;
+ let i=list.indexOf(r);
+ text('position',(i+1)+' of '+list.length.toLocaleString());
+ $('prev').disabled=i<=0;$('next').disabled=i+1>=list.length;$('random').disabled=list.length<2;
+ if(!r)return;
+ history.replaceState(null,'','#'+r.id);
+ text('caseId',r.id);$('note').value=saved()?.note||'';choose(saved()?.verdict);
+ text('status',saved()?'Saved locally · '+new Date(saved().time).toLocaleString():'Feedback stays on this computer.');
+ if(dataset){showText(r);return}
+ grades(r);
+ text('labelA',label(r));text('unitA',unit(r));text('caseId',r.id);
+ text('count',r.matches.length+' matched '+(r.matches.length===1?'window':'windows'));
+ let f=r.flight;
+ text('flight',Math.round(f.alt).toLocaleString()+' ft   /   Mach '+f.Mach.toFixed(3)+'   /   Throttle '+f.TRA.toFixed(1)+'°   /   T2 '+f.T2.toFixed(1)+' °R');
+ $('compare').replaceChildren(...r.matches.map(id=>new Option(unit(byId[id]),id)));
+ if(saved())$('compare').value=saved().comparison;
+ text('ref',r.reference.split('\n')[1]);
+ draw();
+}
+function draw(){
+ b=byId[$('compare').value];text('labelB',label(b));
+ let x=a.sensor_zscores,y=b.sensor_zscores,keys=Object.keys(x);
+ const max=k=>Math.max(Math.abs(x[k]),Math.abs(y[k]));
+ keys.sort((i,j)=>max(j)-max(i));
+ const limit=Math.max(1,Math.ceil(max(keys[0]))),pct=n=>50+49*n/limit,fmt=n=>(n>0?'+':'')+n.toFixed(2);
+ $('chart').innerHTML='<div class="row"><span>Sensor</span><div class="scale"><span>-'+limit+'</span><span>0</span><span>+'+limit+'</span></div><b>● A</b><b>◆ B</b></div>'+keys.map(k=>{
+ let p=pct(x[k]),q=pct(y[k]);
+ return '<div class="row">'+k+'<div class="rail"><span style="left:'+Math.min(p,q)+'%;width:'+Math.abs(p-q)+'%"></span><i style="left:'+p+'%"></i><u style="left:'+q+'%"></u></div><b>'+fmt(x[k])+'</b><b>'+fmt(y[k])+'</b></div>';
+ }).join('');
+ $('raw').replaceChildren(...[a,b].map((r,i)=>{
+ let el=document.createElement('pre');
+ el.textContent=(i?'B':'A')+' · '+r.id+'\n\nReference\n'+r.reference+'\n\nNet simulator modifiers (hidden from model)\n'+JSON.stringify(r.theta,null,2)+'\n\n'+r.messages.map(m=>m.role.toUpperCase()+'\n'+m.content).join('\n\n');return el;
+ }));
+}
+function changed(){dirty=true;text('status','Unsaved changes')}
+function leave(){return !dirty||confirm('Discard unsaved changes?')}
+window.onbeforeunload=e=>{if(dirty)e.preventDefault()};
+$('prev').onclick=()=>leave()&&show(list[list.indexOf(a)-1]);
+$('next').onclick=()=>leave()&&show(list[list.indexOf(a)+1]);
+$('random').onclick=()=>leave()&&show(list[(list.indexOf(a)+1+Math.floor(Math.random()*(list.length-1)))%list.length]);
+$('compare').onchange=()=>{draw();changed()};
+$('note').oninput=changed;
+function updateDraft(){
+ const edited=$('draft').value!==a.output;
+ $('original').hidden=!edited;$('resetDraft').disabled=!edited;
+ grades(a,edited?(saved()?.draft===$('draft').value?saved().grade:null):a.grade)
+}
+$('draft').oninput=()=>{changed();updateDraft()};
+$('resetDraft').onclick=()=>{$('draft').value=a.output;changed();updateDraft()};
+$('check').onclick=async()=>{
+ const row=a,draft=$('draft').value;
+ try{
+  const response=await fetch('grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,hash:row.hash,draft})});
+  const result=await response.json();if(!response.ok)throw Error(result.error);
+  if(a===row&&draft===$('draft').value){grades(a,result);$('grade').scrollIntoView({block:'nearest'})}
+ }catch(e){text('status',e.message)}
+};
+votes.forEach(el=>el.onclick=()=>{choose(el.dataset.v);changed()});
+$('save').onclick=async()=>{
+ if(!verdict||verdict==='flag'&&!$('note').value.trim()){text('status',!verdict?'Select a verdict first.':'Add a note explaining the flag.');return}
+ $('save').disabled=true;
+ const item={id:a.id,hash:a.hash,comparison:b?.id,verdict,note:$('note').value,draft:$('draft').value};
+ try{
+ let res=await fetch('feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)});
+ let data=await res.json();if(!res.ok)throw Error(data.error);
+ feedback[item.id]=data;count();
+ if(a?.id===item.id&&item.note===$('note').value&&verdict===item.verdict&&b?.id===item.comparison&&item.draft===$('draft').value){
+ dirty=false;filter();if(a?.id!==item.id&&a)text('status','Saved previous review. Showing next match.');
+ }
+ }catch(e){text('status','Save failed. '+e.message)}finally{$('save').disabled=false}
+};
+async function start(){
+ ({rows,feedback}=await (await fetch('cases')).json());
+ if(!dataset&&!rows.length){
+  text('progress','Engine data unavailable');
+  document.querySelector('.controls').hidden=true;
+  $('empty').hidden=false;
+  text('empty','Choose Rewriter or Writing skill above. To load engine cases, run just engine-health-download and just engine-health-prepare, then restart the reviewer.');
+  return;
+ }
+ byId=Object.fromEntries(rows.map(r=>[r.id,r]));
+ for(let c of dataset?[...new Set(rows.map(r=>r.mode||r.category))].sort():['healthy','fan','lpc','hpc','hpt','lpt'])$('component').add(new Option(dataset?c.replaceAll('_',' '):c.toUpperCase(),c));
+ for(let w of dataset?new Set(rows.map(r=>r.split)):['nominal','early','moderate','severe'])$('wear').add(new Option(w,w));
+ for(let id of ['search','wear','component','state']){
+ const el=$(id);let old=el.value;
+ el.addEventListener(id==='search'?'input':'change',()=>{if(!leave()){el.value=old;return}old=el.value;filter()});
+ }
+ a=byId[location.hash.slice(1)]||rows.find(r=>!feedback[r.id])||rows[0];count();filter()
+}
+start().catch(e=>text('progress','Could not load cases. '+e.message));
+</script></html>

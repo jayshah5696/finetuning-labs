@@ -18,7 +18,7 @@ from finetuning_labs.rewriter.arka_pipeline import (
 
 def test_current_arka_and_native_pipeline_stages():
     cfg = generation_config("seeds.jsonl", 4)
-    assert ARKA_PIN == "5d353740ae1dd34742841071752814028db1489a"
+    assert ARKA_PIN == "e96231dc413adee9b91c0f72b72d0dfe10a2f966"
     tags = [x["type"] for x in cfg["pipeline"]]
     assert "prompt_based_generator" in tags and "labeling_engine" in tags
     assert (

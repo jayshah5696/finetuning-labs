@@ -3,22 +3,29 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import platform
 import re
-import subprocess
 import time
 import tomllib
 from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
-from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
+from ..core import (
+    code_provenance as _shared_code_provenance,
+)
+from ..core import (
+    digest,
+    saved_call,
+    write_json,
+)
+from ..core import (
+    run_manifest as _run_manifest,
+)
 from .benchmark import (
     COMMON_SYSTEM,
     MODES,
@@ -30,72 +37,8 @@ from .benchmark import (
     validate_judgment,
 )
 
-ARKA_REVISION = "5d353740ae1dd34742841071752814028db1489a"
+ARKA_REVISION = "e96231dc413adee9b91c0f72b72d0dfe10a2f966"
 STATUSES = ("pass", "fail", "uncertain", "judge_error", "generation_error", "truncated", "pending")
-
-
-def digest(value: Any) -> str:
-    return hashlib.sha256(
-        json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-
-
-def write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".writing")
-    with temporary.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    temporary.replace(path)
-
-
-def saved_call(path: Path, request: dict, invoke: Callable[[], dict]) -> dict:
-    """Never reissue an existing call; a changed or corrupted request is an error."""
-    if path.exists():
-        record = json.loads(path.read_text())
-        if record["request_sha256"] != digest(request) or digest(record["request"]) != digest(
-            request
-        ):
-            raise ValueError("saved request differs from the requested call")
-        if record["status"] == "completed" and digest(record["result"]) != record["result_sha256"]:
-            raise ValueError("saved result hash differs from its contents")
-        return record
-    path.parent.mkdir(parents=True, exist_ok=True)
-    record = {
-        "status": "started",
-        "request": request,
-        "request_sha256": digest(request),
-        "started_at": datetime.now(UTC).isoformat(),
-    }
-    # Reserve before spending. An interrupted started record is never an implicit retry.
-    with path.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(record, ensure_ascii=False) + "\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    started = time.perf_counter()
-    try:
-        result = invoke()
-        record.update(status="completed", result=result, result_sha256=digest(result))
-    except Exception as error:  # noqa: BLE001 -- preserve a failed call without exposing its payload
-        # Provider messages can include credentials. Keep only a safe error type and status.
-        record.update(status="error", error_type=type(error).__name__)
-        status = getattr(error, "status_code", None)
-        if isinstance(status, int):
-            record["http_status"] = status
-    record["elapsed_ms"] = round((time.perf_counter() - started) * 1000)
-    write_json(path, record)
-    return record
-
-
-def _run_manifest(path: Path, spec: dict) -> None:
-    path.mkdir(parents=True, exist_ok=True)
-    manifest = path / "run.json"
-    if manifest.exists():
-        if json.loads(manifest.read_text())["spec"] != spec:
-            raise ValueError("run identity changed; use a new output directory")
-    else:
-        write_json(manifest, {"spec": spec, "created_at": datetime.now(UTC).isoformat()})
 
 
 def bundle_identity(bundle: Bundle) -> str:
@@ -579,17 +522,7 @@ def hosted_backend(config: dict, *, judge=False):
 
 
 def code_provenance() -> dict:
-    root = Path(__file__).resolve().parents[3]
-    try:
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-        dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True))
-    except (OSError, subprocess.CalledProcessError):
-        commit, dirty = "not-in-git-checkout", None
-    return {
-        "code_commit": os.environ.get("RUN_CODE_COMMIT", commit),
-        "code_dirty": dirty,
-        "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-    }
+    return _shared_code_provenance(Path(__file__))
 
 
 def main():
